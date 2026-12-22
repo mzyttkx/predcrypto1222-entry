@@ -25,7 +25,9 @@ than it rewards a lottery ticket:
   no quotes, so the bot brings its own feed): 60% fast momentum + 40% slow
   momentum, scaled to a conviction in [-1, 1]. Weak signals deploy only a
   small tranche; the bot never fights a strong trend with size. If the venue
-  refuses short sales, downtrends simply stay in cash.
+  refuses short sales (crypto spot here is cash-only), a downtrend deploys
+  only a small mean-reversion sleeve when the slow move is stretched past
+  -2.5%, sized by how oversold it is; otherwise it stays in cash.
 - **Sizing**: gross exposure capped at 12% of the $100,000 paper
   equity across BTC-USD, ETH-USD, SOL-USD, deployed in stages of at most
   $1500 per 10-minute tick and $900 per order. Staging also

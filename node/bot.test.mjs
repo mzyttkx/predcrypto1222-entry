@@ -11,7 +11,8 @@ test('target weight is signed, capped, and small on weak signals', () => {
   const down = [...up].reverse();
   const cap = CONFIG.maxGross / CONFIG.symbols.length;
   assert.ok(targetWeight(up) > 0 && targetWeight(up) <= cap + 1e-12);
-  assert.ok(targetWeight(down) < 0 && targetWeight(down) >= -cap - 1e-12);
+  // cash-only venue: a stretched downtrend gets only the small dip sleeve
+  assert.ok(targetWeight(down) >= 0 && targetWeight(down) <= cap * 0.25 + 1e-12);
   assert.equal(targetWeight(Array(200).fill(100)), 0);
 });
 test('order qty converts notional at price', () => {

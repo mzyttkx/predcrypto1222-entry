@@ -29,6 +29,7 @@ export const CONFIG = {
   "minOrder": 150,
   "qtyDecimals": 8,
   "pollSec": 600,
+  "dipBuy": true,
   "profitLock": 100180,
   "lossCut": 99820,
   "startAt": "2026-12-22T07:05:00Z",
@@ -49,8 +50,17 @@ export function targetWeight(closes,cfg=CONFIG){
   const conviction=clamp(score/cfg.fullConviction,-1,1);
   // Weak signals still deploy a small tranche so the race gets real fills,
   // but never fight a strong trend with size.
+  const cap=cfg.maxGross/cfg.symbols.length;
+  if(conviction<0 && cfg.dipBuy){
+    // Crypto spot here is cash-only (no shorts). In a downtrend, deploy only
+    // a small mean-reversion sleeve when the slow move is stretched, sized
+    // by how oversold it is; otherwise stay in cash and wait for the turn.
+    const slow=momentum(closes,cfg.slowBack);
+    if(slow>-0.025) return 0;
+    return cap*0.25*clamp((-slow-0.025)/0.03,0.3,1);
+  }
   const w=conviction===0?0:Math.sign(conviction)*Math.max(0.15,Math.abs(conviction));
-  return w*(cfg.maxGross/cfg.symbols.length);
+  return w*cap;
 }
 export function orderQty(deltaNotional,price,decimals){
   return (Math.abs(deltaNotional)/price).toFixed(decimals);
